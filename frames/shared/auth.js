@@ -201,8 +201,9 @@
 
   // Navigates the shop's tab to the dashboard's /add page, which signs in and adds the item.
   // Must run inside a click handler (top navigation needs user activation).
-  function redirectToAdd(merchantSlug, itemId) {
+  function redirectToAdd(merchantSlug, itemId, catalogItemId) {
     var params = new URLSearchParams({ merchant: merchantSlug || "", item: itemId || "" });
+    if (catalogItemId) params.set("catalog", catalogItemId);
     window.top.location.href = cfg.dashboardUrl + "/add?" + params.toString();
   }
 
@@ -252,14 +253,14 @@
     // The click handler of the button frames. onReady runs when the modal should open: right
     // away when already signed in, or once this click's popup sign-in succeeds — so the modal
     // never shows next to the popup. Nothing opens if the member closes the popup.
-    // options: { merchantSlug, itemId, lang }
+    // options: { merchantSlug, itemId, catalogItemId, lang }
     handleClick: function (options, onReady) {
       if (hasValidSession()) {
         onReady();
         return;
       }
       if (isInAppBrowser() || !startSignIn(options)) {
-        redirectToAdd(options.merchantSlug, options.itemId);
+        redirectToAdd(options.merchantSlug, options.itemId, options.catalogItemId);
         return;
       }
       var started = pending;

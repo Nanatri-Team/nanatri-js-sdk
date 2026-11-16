@@ -22,7 +22,10 @@ export interface InitMessage extends BridgeMessage {
   textColor: string;
   label: string;
   merchantSlug: string;
+  // The product's model number.
   itemId: string;
+  // The shop catalogue's own id for the product, when the page knows it.
+  catalogItemId?: string;
   // Product display info for the form's success screen, sourced from the merchant's own
   // page rather than fetched — the item's backend snapshot isn't guaranteed to exist yet
   // (import/enrichment is async on the new-user OTP path).

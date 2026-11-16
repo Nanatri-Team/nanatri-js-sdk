@@ -14,7 +14,9 @@ const auth = window.NanatriAuth;
 const urlParams   = new URLSearchParams(window.location.search);
 let currentLang   = urlParams.get("lang")         || "en";
 let merchantSlug  = urlParams.get("merchantSlug") || "";
+// The product's model number, and the shop catalogue's own id for it when the page knows it.
 let itemId        = urlParams.get("itemId")       || "";
+let catalogItemId = urlParams.get("catalogItemId") || "";
 // Product display info for the success screen, sourced from the merchant's own product page
 // rather than fetched: the backend imports the product snapshot asynchronously.
 let itemTitle     = urlParams.get("itemTitle")    || "";
@@ -104,7 +106,7 @@ function startSignInFromHere(prompt) {
     showWaiting();
   } else {
     // Popup blocked: hand over to the dashboard's /add page.
-    auth.redirectToAdd(merchantSlug, itemId);
+    auth.redirectToAdd(merchantSlug, itemId, catalogItemId);
   }
 }
 
@@ -138,7 +140,8 @@ async function addItem(session) {
         "Content-Type":  "application/json",
         "Authorization": "Bearer " + session.accessToken,
       },
-      body: JSON.stringify({ merchantSlug, itemId }),
+      // The API's names: the model number, and the catalogue id that picks the exact variant.
+      body: JSON.stringify(catalogItemId ? { merchantSlug, modelNumber: itemId, catalogItemId } : { merchantSlug, modelNumber: itemId }),
     });
     const data = await res.json().catch(() => null);
 
@@ -157,7 +160,7 @@ async function addItem(session) {
 
     added = true;
     const items = sortedItems(data);
-    const addedItem = items.find((item) => item.externalProductId === itemId);
+    const addedItem = items.find((item) => item.modelNumber === itemId);
     parent.postMessage({ type: "PRODUCT_ADDED", version: "1", userId: session.userId }, "*");
     showSuccess(addedItem ? addedItem.id : null, items);
   } catch {
@@ -200,7 +203,7 @@ function renderRecentItems(items) {
 
     const title = document.createElement("span");
     title.className = "recent-item-title";
-    title.textContent = (item.product && item.product.title) || item.externalProductId;
+    title.textContent = (item.product && item.product.title) || item.modelNumber;
     row.appendChild(title);
 
     const price = document.createElement("span");
@@ -303,6 +306,7 @@ function handleInit(msg) {
     if (msg.lang)         currentLang  = msg.lang;
     if (msg.merchantSlug) merchantSlug = msg.merchantSlug;
     if (msg.itemId)       itemId       = msg.itemId;
+    if (msg.catalogItemId) catalogItemId = msg.catalogItemId;
     if (msg.itemTitle)    itemTitle    = msg.itemTitle;
     if (msg.itemImage)    itemImage    = msg.itemImage;
     if (msg.itemPrice)    itemPrice    = msg.itemPrice;

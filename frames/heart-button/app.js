@@ -24,6 +24,7 @@
     window.NanatriAuth.handleClick({
       merchantSlug: params.get("merchantSlug") || "",
       itemId:       params.get("itemId") || "",
+      catalogItemId: params.get("catalogItemId") || "",
       lang:         lang,
     }, function () {
       parent.postMessage({ type: "BUTTON_CLICKED", version: "1" }, "*");

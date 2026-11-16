@@ -12,7 +12,10 @@ const FORM_FRAME_SRC = `${ALLOWED_ORIGIN}/frames/form/index.html`;
 
 const OBSERVED_ATTRIBUTES = [
   "merchant-id",
+  // The product's model number (the API calls it modelNumber).
   "item-id",
+  // Optional: the shop catalogue's own id for the product, to pick the exact variant.
+  "catalog-item-id",
   "item-title",
   "item-image",
   "item-price",
@@ -170,6 +173,7 @@ abstract class NanatriBaseButtonElement extends HTMLElement {
       merchantSlug: this.attr("merchant-id"),
       itemId:       this.attr("item-id"),
     });
+    if (this.getAttribute("catalog-item-id")) params.set("catalogItemId", this.attr("catalog-item-id"));
     // Colours only when the shop sets them; otherwise the frame keeps the Nanatri design.
     if (this.getAttribute("color")) params.set("color", this.attr("color"));
     if (this.getAttribute("text-color")) params.set("textColor", this.attr("text-color"));
@@ -275,6 +279,7 @@ abstract class NanatriBaseButtonElement extends HTMLElement {
       itemPrice:    this.attr("item-price"),
       itemCurrency: this.attr("item-currency"),
     });
+    if (this.getAttribute("catalog-item-id")) params.set("catalogItemId", this.attr("catalog-item-id"));
     const formSrc = `${FORM_FRAME_SRC}?${params}`;
 
     this.modalElements = createModal(formSrc, "allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox allow-top-navigation-by-user-activation");
@@ -296,6 +301,7 @@ abstract class NanatriBaseButtonElement extends HTMLElement {
             label:        this.attr("label", ""),
             merchantSlug: this.attr("merchant-id"),
             itemId:       this.attr("item-id"),
+            catalogItemId: this.attr("catalog-item-id") || undefined,
             itemTitle:    this.attr("item-title"),
             itemImage:    this.attr("item-image"),
             itemPrice:    this.attr("item-price"),
