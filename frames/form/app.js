@@ -159,8 +159,11 @@ async function addItem(session) {
     }
 
     added = true;
+    // The API answers with the added item ({ merchantSlug, merchantName, item }); older versions
+    // sent back the whole wishlist, so fall back to finding the item in it.
     const items = sortedItems(data);
-    const addedItem = items.find((item) => item.modelNumber === itemId);
+    const addedItem = (data && data.item) || items.find((item) => item.modelNumber === itemId);
+    if (data && data.merchantSlug) merchantSlug = data.merchantSlug;
     parent.postMessage({ type: "PRODUCT_ADDED", version: "1", userId: session.userId }, "*");
     showSuccess(addedItem ? addedItem.id : null, items);
   } catch {
